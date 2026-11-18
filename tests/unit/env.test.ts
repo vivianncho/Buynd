@@ -29,6 +29,10 @@ describe("parseCoreEnv", () => {
     expect(() => parseCoreEnv({ ...valid, NODE_ENV: "production", DEMO_MODE: "true" })).toThrow(/DEMO_MODE/);
   });
 
+  it("allows a production demo site only with explicit acknowledgement", () => {
+    expect(parseCoreEnv({ ...valid, NODE_ENV: "production", DEMO_MODE: "true", ALLOW_DEMO_IN_PRODUCTION: "true" }).DEMO_MODE).toBe(true);
+  });
+
   it("never includes variable values in the error message", () => {
     const secret = "postgresql-but-not-a-url-SECRETVALUE";
     try {

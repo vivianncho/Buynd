@@ -7,7 +7,7 @@ so you can see what's worth buying now and what's worth waiting on.
 
 It describes observed prices. It does not predict prices or give financial advice.
 
-**Status:** Phase 1 (foundation) complete. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
+**Status:** working prototype with a labelled demo price provider. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 Docs: [requirements](docs/MVP_REQUIREMENTS.md) · [architecture](ARCHITECTURE.md) ·
 [decisions](DECISIONS.md).
 
@@ -65,10 +65,26 @@ npm run build
 Integration tests truncate every table in `TEST_DATABASE_URL` and refuse to run
 against any other database.
 
-## Providers and scheduler
+## Demo mode (prototype)
 
-Not implemented yet: Best Buy (Phase 5), Duffel (Phase 6), scheduled collection
-(Phase 7), email alerts (Phase 8). Setup instructions will be added with each phase.
+Real Best Buy and Duffel integrations are not connected yet. Set `DEMO_MODE=true` to
+use the demo provider: it generates deterministic demonstration prices, every price is
+stored with `origin = demo`, and the UI shows a DEMO DATA tag and a site-wide banner.
+New demo items get 45 days of labelled demo history so charts and scores can be explored.
+
+`DEMO_MODE` is refused on a production build unless `ALLOW_DEMO_IN_PRODUCTION=true`
+is also set (for a deliberately labelled demo site).
+
+With `DEMO_MODE=false`, items can still be added, but price checks fail with
+"price retrieval isn’t connected" and no price is stored.
+
+## Scheduled collection
+
+- One pass: `npm run worker`
+- HTTP trigger for a platform cron: `POST /api/cron/refresh` with
+  `Authorization: Bearer $CRON_SECRET` (returns 401 without it; disabled if unset).
+  Call it every 5–15 minutes; due items are chosen from `next_check_at`.
+- Intervals live in `src/config/schedule.ts`.
 
 ## Deployment
 

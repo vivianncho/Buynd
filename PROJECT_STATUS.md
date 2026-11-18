@@ -1,7 +1,10 @@
 # Project Status
 
-**Current phase:** Phase 1 (Foundation) — complete locally, not yet deployed.
-**Next phase:** Phase 2 (Buy List CRUD).
+**Current state:** Working prototype. Phases 1–4 complete, plus the scheduled
+worker (Phase 7 core) and Movers (Phase 8, without email alerts). Prices come from a
+clearly labelled **demo provider**; real Best Buy / Duffel integrations are not
+connected (docs unverified). Not yet deployed.
+**Next:** Phase 5 (Best Buy) once docs + API key are available.
 
 ## Checklist
 
@@ -30,6 +33,24 @@ Exit criteria: register/login ✓ (integration tests + browser smoke test) ·
 cross-user access denied ✓ (tests) · migrations run ✓ · production build ✓ ·
 **deploy: not yet done**.
 
+### Prototype (Phases 2–4, 7 core, Movers)
+- [x] Add flight / Best Buy product with server-side zod validation; unsupported retailers explained
+- [x] Best Buy URL / SKU parsing (`skuId=` and `/<sku>.p`), look-alike hosts rejected
+- [x] Item detail: price, change, stats, interactive chart (1W/1M/3M/ALL, real points only,
+      gaps shown as breaks), "Why this score?", score change, flight tax/expiry notes
+- [x] Pause/resume, target price, delete with confirmation, manual refresh with cooldowns
+- [x] Statistics module + Buy Score V1 module (all thresholds unit-tested)
+- [x] Ranked dashboard with Best Opportunity, working sorts, stale/unavailable states
+- [x] Movers: biggest drops, near tracked lows, best scores, recently improved
+- [x] Price pipeline: validate → idempotent observation → score → next check
+- [x] Worker: enqueue (one open job per item), `FOR UPDATE SKIP LOCKED` claiming with lease,
+      exponential backoff, permanent errors not retried; `/api/cron/refresh` (Bearer CRON_SECRET)
+      and `npm run worker`
+- [x] Demo provider (DEMO_MODE only, every price labelled DEMO DATA); unconnected providers fail
+      honestly with NOT_CONFIGURED and store nothing
+- [ ] Alerts + email (Phase 8) — not built; no Alerts UI is shown
+- [ ] Real Best Buy (Phase 5) / Duffel (Phase 6) providers
+
 ## Blockers
 1. **Provider docs unreachable from the build environment.** `duffel.com`,
    `bestbuyapis.github.io` and `developer.bestbuy.com` are blocked by the session's
@@ -44,10 +65,17 @@ cross-user access denied ✓ (tests) · migrations run ✓ · production build �
 - Dev-only advisory: `drizzle-kit` pulls an old `esbuild` (moderate, dev server
   only, not in the production bundle).
 
-## Upcoming work (Phase 2)
-- Add-item flow (Flight / Electronic Product) with server-side zod validation.
-- Mock provider, labelled DEMO DATA, registered only when `DEMO_MODE=true`.
-- Item detail shell, disable/enable, delete with confirmation, edit preferences.
+- Exact-itinerary flight mode is accepted and stored, but selecting a specific itinerary
+  needs real Duffel offers (Phase 6); in demo mode it behaves like a search signature.
+- Data-confidence "successful-check consistency" input is fixed at 100% until check
+  failures are counted per item.
+- Not-found pages for other users' items return HTTP 200 (streamed layout) with a
+  "Page not found" body; no data is exposed.
+
+## Upcoming work
+- Phase 5: Best Buy provider (needs verified docs + `BESTBUY_API_KEY`).
+- Phase 6: Duffel provider, exact-itinerary selection.
+- Phase 8: alert rules, Resend email, cooldowns, alert history.
 
 ## Provider-access status
 | Provider | Docs verified | Credentials | Live request succeeded |

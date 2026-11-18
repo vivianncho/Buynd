@@ -66,3 +66,15 @@ The spec suggests a secondary "View Demo" CTA. There is no demo yet, and the spe
 forbids non-functional buttons, so the CTA will be added with the labelled demo
 mode in Phase 10. The landing page shows a small ranked list explicitly labelled
 "Illustration · not live prices" to explain the concept; it is static copy, not data.
+
+## D-012 Labelled demo provider for the prototype
+Provider docs could not be verified from the build environment, so real integrations
+are not written yet (the spec forbids guessing request/response shapes). The prototype
+uses a deterministic demo provider behind the same `PriceProvider` interface. It is
+available only with `DEMO_MODE=true`, every observation carries `origin = demo`, and the
+UI labels it. On a production build it additionally requires `ALLOW_DEMO_IN_PRODUCTION=true`.
+
+## D-013 Recharts for the item chart; hand-drawn SVG sparklines
+Recharts gives accessible, interactive tooltips for the detail chart. Sparklines are
+static server-rendered SVG polylines (no JS) and are drawn in a neutral color because
+they cover 30 days while the row's change figure covers the whole tracking period.

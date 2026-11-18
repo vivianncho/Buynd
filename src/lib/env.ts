@@ -33,6 +33,14 @@ const coreSchema = z.object({
     .enum(["true", "false"])
     .default("false")
     .transform((v) => v === "true"),
+  /**
+   * Explicit acknowledgement that this production deployment is a labelled
+   * demonstration site (no live prices). Required for DEMO_MODE in production.
+   */
+  ALLOW_DEMO_IN_PRODUCTION: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
 });
 
 export type CoreEnv = z.infer<typeof coreSchema>;
@@ -51,12 +59,12 @@ export class EnvError extends Error {
 export function parseCoreEnv(source: Record<string, string | undefined>): CoreEnv {
   const result = coreSchema.safeParse(source);
   if (!result.success) throw new EnvError("core", result.error.issues);
-  if (result.data.NODE_ENV === "production" && result.data.DEMO_MODE) {
+  if (result.data.NODE_ENV === "production" && result.data.DEMO_MODE && !result.data.ALLOW_DEMO_IN_PRODUCTION) {
     throw new EnvError("core", [
       {
         code: "custom",
         path: ["DEMO_MODE"],
-        message: "must not be enabled in production",
+        message: "must not be enabled in production unless ALLOW_DEMO_IN_PRODUCTION=true (labelled demo site)",
         input: undefined,
       },
     ]);

@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "worker": "tsx scripts/worker.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.26",
@@ -21,6 +22,7 @@
     "postgres": "^4.1.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "recharts": "^3.11.0",
     "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },

@@ -51,13 +51,15 @@ export type ProviderErrorCode =
   | "RATE_LIMITED" // transient, respect retryAfter
   | "PROVIDER_UNAVAILABLE" // transient (5xx, timeout)
   | "INVALID_RESPONSE" // provider returned something we refuse to store
-  | "AUTH_FAILED"; // permanent until credentials change
+  | "AUTH_FAILED" // permanent until credentials change
+  | "NOT_CONFIGURED"; // provider integration not connected in this deployment
 
 const PERMANENT: ReadonlySet<ProviderErrorCode> = new Set([
   "INVALID_INPUT",
   "UNSUPPORTED",
   "NOT_FOUND",
   "AUTH_FAILED",
+  "NOT_CONFIGURED",
 ]);
 
 export class ProviderError extends Error {
