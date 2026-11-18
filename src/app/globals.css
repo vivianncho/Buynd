@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Neutral-first; semantic colors are reserved for meaning:
+ *   positive  = favorable price / BUY, GOOD PRICE
+ *   negative  = unfavorable / price increased / WAIT, EXPENSIVE
+ *   caution   = WATCH, limited data, stale
+ * Color is always paired with a text label.
+ */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  --color-canvas: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-ink: #191918;
+  --color-ink-muted: #5c5b57;
+  --color-ink-faint: #6f6e69;
+  --color-line: #e4e3df;
+  --color-line-strong: #cfcdc7;
+
+  --color-positive: #1d6b43;
+  --color-positive-bg: #e8f3ec;
+  --color-negative: #a3261c;
+  --color-negative-bg: #fbeceb;
+  --color-caution: #8a5a00;
+  --color-caution-bg: #fbf3e2;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Prices, scores and dates align in columns. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
