@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink } from "@/components/button";
-import { DemoTag, RecommendationLabel } from "@/components/recommendation";
+import { OriginTag, RecommendationLabel } from "@/components/recommendation";
 import { Sparkline } from "@/components/sparkline";
 import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
@@ -33,7 +33,7 @@ function BestOpportunity({ v }: { v: ItemView }) {
           <Link href={`/items/${v.item.id}`} className="text-lg font-medium hover:underline">
             {v.item.name}
           </Link>{" "}
-          {v.item.origin === "demo" && <DemoTag />}
+          <OriginTag origin={v.item.origin} />
           <p className="num mt-1 text-4xl font-semibold tracking-tight">{money(s.currentPrice, s.currency)}</p>
           <p className="mt-1 text-[15px]">
             <span className={toneText[moveTone(s.changeSinceStartPct)]}>
@@ -140,7 +140,7 @@ export default async function BuyListPage({ searchParams }: { searchParams: Prom
                     <span className="num text-sm text-ink-faint">{v.item.active && rank ? rank : "–"}</span>
                     <div className="min-w-0">
                       <p className="truncate font-medium">
-                        {v.item.name} {v.item.origin === "demo" && <DemoTag />}
+                        {v.item.name} <OriginTag origin={v.item.origin} />
                       </p>
                       <p className="text-xs text-ink-faint">
                         {v.item.category === "flight" ? "Flight" : "Electronics"}

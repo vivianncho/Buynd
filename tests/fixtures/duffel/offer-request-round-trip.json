@@ -1,0 +1,517 @@
+{
+  "_note": "Recorded from Duffel test mode (POST /air/offer_requests, Duffel-Version v2) on 2026-11-18; trimmed to the fields Buynd reads. Sandbox data, not real fares.",
+  "data": {
+    "id": "orq_0000BCauYHIjmcerHEI6hE",
+    "live_mode": false,
+    "cabin_class": "economy",
+    "offers": [
+      {
+        "id": "off_03505hKG7w8RwjSUQrt6Gm",
+        "live_mode": false,
+        "total_amount": "103.06",
+        "total_currency": "USD",
+        "base_amount": "87.34",
+        "base_currency": "USD",
+        "tax_amount": "15.72",
+        "tax_currency": "USD",
+        "expires_at": "2026-11-19T04:31:33.015569Z",
+        "owner": {
+          "iata_code": "BA",
+          "name": "British Airways"
+        },
+        "passengers": [
+          {
+            "id": "pas_0000BCauYHIjmcerHEI6hH",
+            "type": "adult"
+          }
+        ],
+        "slices": [
+          {
+            "id": "sli_0000BCauYHQBKwc3eJm3If",
+            "origin": {
+              "iata_code": "CLT",
+              "name": "Charlotte Douglas International Airport",
+              "time_zone": "America/New_York",
+              "type": "airport"
+            },
+            "destination": {
+              "iata_code": "MIA",
+              "name": "Miami International Airport",
+              "time_zone": "America/New_York",
+              "type": "airport"
+            },
+            "duration": "PT1H58M",
+            "segments": [
+              {
+                "id": "seg_0000BCauYHQBKwc3eJm3Ie",
+                "marketing_carrier": {
+                  "iata_code": "BA",
+                  "name": "British Airways"
+                },
+                "marketing_carrier_flight_number": "0109",
+                "operating_carrier": {
+                  "iata_code": "BA",
+                  "name": "British Airways"
+                },
+                "operating_carrier_flight_number": "0109",
+                "origin": {
+                  "iata_code": "CLT",
+                  "name": "Charlotte Douglas International Airport",
+                  "time_zone": "America/New_York",
+                  "type": "airport"
+                },
+                "destination": {
+                  "iata_code": "MIA",
+                  "name": "Miami International Airport",
+                  "time_zone": "America/New_York",
+                  "type": "airport"
+                },
+                "departing_at": "2027-01-20T14:42:00",
+                "arriving_at": "2027-01-20T16:40:00",
+                "duration": "PT1H58M",
+                "stops": [],
+                "passengers": [
+                  {
+                    "passenger_id": "pas_0000BCauYHIjmcerHEI6hH",
+                    "cabin_class": "economy",
+                    "cabin_class_marketing_name": "Economy",
+                    "baggages": [
+                      {
+                        "type": "checked",
+                        "quantity": 1
+                      },
+                      {
+                        "type": "carry_on",
+                        "quantity": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sli_0000BCauYHQBKwc3eJm3Ih",
+            "origin": {
+              "iata_code": "MIA",
+              "name": "Miami International Airport",
+              "time_zone": "America/New_York",
+              "type": "airport"
+            },
+            "destination": {
+              "iata_code": "CLT",
+              "name": "Charlotte Douglas International Airport",
+              "time_zone": "America/New_York",
+              "type": "airport"
+            },
+            "duration": "PT1H58M",
+            "segments": [
+              {
+                "id": "seg_0000BCauYHQBKwc3eJm3Ig",
+                "marketing_carrier": {
+                  "iata_code": "BA",
+                  "name": "British Airways"
+                },
+                "marketing_carrier_flight_number": "0109",
+                "operating_carrier": {
+                  "iata_code": "BA",
+                  "name": "British Airways"
+                },
+                "operating_carrier_flight_number": "0109",
+                "origin": {
+                  "iata_code": "MIA",
+                  "name": "Miami International Airport",
+                  "time_zone": "America/New_York",
+                  "type": "airport"
+                },
+                "destination": {
+                  "iata_code": "CLT",
+                  "name": "Charlotte Douglas International Airport",
+                  "time_zone": "America/New_York",
+                  "type": "airport"
+                },
+                "departing_at": "2027-01-24T17:48:00",
+                "arriving_at": "2027-01-24T19:46:00",
+                "duration": "PT1H58M",
+                "stops": [],
+                "passengers": [
+                  {
+                    "passenger_id": "pas_0000BCauYHIjmcerHEI6hH",
+                    "cabin_class": "economy",
+                    "cabin_class_marketing_name": "Economy",
+                    "baggages": [
+                      {
+                        "type": "checked",
+                        "quantity": 1
+                      },
+                      {
+                        "type": "carry_on",
+                        "quantity": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "conditions": {
+          "change_before_departure": {
+            "allowed": true,
+            "penalty_amount": "20.00",
+            "penalty_currency": "USD"
+          },
+          "refund_before_departure": {
+            "allowed": false,
+            "penalty_amount": null,
+            "penalty_currency": null
+          }
+        },
+        "payment_requirements": {
+          "requires_instant_payment": false,
+          "payment_required_by": "2026-11-22T04:01:33Z",
+          "price_guarantee_expires_at": "2026-11-21T04:01:33Z"
+        },
+        "partial": false
+      },
+      {
+        "id": "off_03505hKG7w8RwjSUQrteMq",
+        "live_mode": false,
+        "total_amount": "105.64",
+        "total_currency": "USD",
+        "base_amount": "89.53",
+        "base_currency": "USD",
+        "tax_amount": "16.11",
+        "tax_currency": "USD",
+        "expires_at": "2026-11-19T04:31:33.015745Z",
+        "owner": {
+          "iata_code": "ZZ",
+          "name": "Duffel Airways"
+        },
+        "passengers": [
+          {
+            "id": "pas_0000BCauYHIjmcerHEI6hH",
+            "type": "adult"
+          }
+        ],
+        "slices": [
+          {
+            "id": "sli_0000BCauYHQBKwc3eJm3Il",
+            "origin": {
+              "iata_code": "CLT",
+              "name": "Charlotte Douglas International Airport",
+              "time_zone": "America/New_York",
+              "type": "airport"
+            },
+            "destination": {
+              "iata_code": "MIA",
+              "name": "Miami International Airport",
+              "time_zone": "America/New_York",
+              "type": "airport"
+            },
+            "duration": "PT1H58M",
+            "segments": [
+              {
+                "id": "seg_0000BCauYHQBKwc3eJm3Ij",
+                "marketing_carrier": {
+                  "iata_code": "ZZ",
+                  "name": "Duffel Airways"
+                },
+                "marketing_carrier_flight_number": "1071",
+                "operating_carrier": {
+                  "iata_code": "ZZ",
+                  "name": "Duffel Airways"
+                },
+                "operating_carrier_flight_number": "1071",
+                "origin": {
+                  "iata_code": "CLT",
+                  "name": "Charlotte Douglas International Airport",
+                  "time_zone": "America/New_York",
+                  "type": "airport"
+                },
+                "destination": {
+                  "iata_code": "MIA",
+                  "name": "Miami International Airport",
+                  "time_zone": "America/New_York",
+                  "type": "airport"
+                },
+                "departing_at": "2027-01-20T14:42:00",
+                "arriving_at": "2027-01-20T16:40:00",
+                "duration": "PT1H58M",
+                "stops": [],
+                "passengers": [
+                  {
+                    "passenger_id": "pas_0000BCauYHIjmcerHEI6hH",
+                    "cabin_class": "economy",
+                    "cabin_class_marketing_name": "Economy",
+                    "baggages": [
+                      {
+                        "type": "checked",
+                        "quantity": 1
+                      },
+                      {
+                        "type": "carry_on",
+                        "quantity": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sli_0000BCauYHQBKwc3eJm3Io",
+            "origin": {
+              "iata_code": "MIA",
+              "name": "Miami International Airport",
+              "time_zone": "America/New_York",
+              "type": "airport"
+            },
+            "destination": {
+              "iata_code": "CLT",
+              "name": "Charlotte Douglas International Airport",
+              "time_zone": "America/New_York",
+              "type": "airport"
+            },
+            "duration": "PT1H58M",
+            "segments": [
+              {
+                "id": "seg_0000BCauYHQBKwc3eJm3Im",
+                "marketing_carrier": {
+                  "iata_code": "ZZ",
+                  "name": "Duffel Airways"
+                },
+                "marketing_carrier_flight_number": "1071",
+                "operating_carrier": {
+                  "iata_code": "ZZ",
+                  "name": "Duffel Airways"
+                },
+                "operating_carrier_flight_number": "1071",
+                "origin": {
+                  "iata_code": "MIA",
+                  "name": "Miami International Airport",
+                  "time_zone": "America/New_York",
+                  "type": "airport"
+                },
+                "destination": {
+                  "iata_code": "CLT",
+                  "name": "Charlotte Douglas International Airport",
+                  "time_zone": "America/New_York",
+                  "type": "airport"
+                },
+                "departing_at": "2027-01-24T17:48:00",
+                "arriving_at": "2027-01-24T19:46:00",
+                "duration": "PT1H58M",
+                "stops": [],
+                "passengers": [
+                  {
+                    "passenger_id": "pas_0000BCauYHIjmcerHEI6hH",
+                    "cabin_class": "economy",
+                    "cabin_class_marketing_name": "Economy",
+                    "baggages": [
+                      {
+                        "type": "checked",
+                        "quantity": 1
+                      },
+                      {
+                        "type": "carry_on",
+                        "quantity": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "conditions": {
+          "change_before_departure": {
+            "allowed": true,
+            "penalty_amount": "20.00",
+            "penalty_currency": "USD"
+          },
+          "refund_before_departure": {
+            "allowed": true,
+            "penalty_amount": "20.00",
+            "penalty_currency": "USD"
+          }
+        },
+        "payment_requirements": {
+          "requires_instant_payment": false,
+          "payment_required_by": "2026-11-22T04:01:33Z",
+          "price_guarantee_expires_at": "2026-11-21T04:01:33Z"
+        },
+        "partial": false
+      },
+      {
+        "id": "off_03505hKGDyqglp4OaNOaPo",
+        "live_mode": false,
+        "total_amount": "105.81",
+        "total_currency": "USD",
+        "base_amount": "89.67",
+        "base_currency": "USD",
+        "tax_amount": "16.14",
+        "tax_currency": "USD",
+        "expires_at": "2026-11-19T04:31:33.015828Z",
+        "owner": {
+          "iata_code": "IB",
+          "name": "Iberia"
+        },
+        "passengers": [
+          {
+            "id": "pas_0000BCauYHIjmcerHEI6hH",
+            "type": "adult"
+          }
+        ],
+        "slices": [
+          {
+            "id": "sli_0000BCauYHQBKwc3eJm3In",
+            "origin": {
+              "iata_code": "CLT",
+              "name": "Charlotte Douglas International Airport",
+              "time_zone": "America/New_York",
+              "type": "airport"
+            },
+            "destination": {
+              "iata_code": "MIA",
+              "name": "Miami International Airport",
+              "time_zone": "America/New_York",
+              "type": "airport"
+            },
+            "duration": "PT1H58M",
+            "segments": [
+              {
+                "id": "seg_0000BCauYHQBKwc3eJm3Ik",
+                "marketing_carrier": {
+                  "iata_code": "IB",
+                  "name": "Iberia"
+                },
+                "marketing_carrier_flight_number": "3167",
+                "operating_carrier": {
+                  "iata_code": "IB",
+                  "name": "Iberia"
+                },
+                "operating_carrier_flight_number": "3167",
+                "origin": {
+                  "iata_code": "CLT",
+                  "name": "Charlotte Douglas International Airport",
+                  "time_zone": "America/New_York",
+                  "type": "airport"
+                },
+                "destination": {
+                  "iata_code": "MIA",
+                  "name": "Miami International Airport",
+                  "time_zone": "America/New_York",
+                  "type": "airport"
+                },
+                "departing_at": "2027-01-20T14:42:00",
+                "arriving_at": "2027-01-20T16:40:00",
+                "duration": "PT1H58M",
+                "stops": [],
+                "passengers": [
+                  {
+                    "passenger_id": "pas_0000BCauYHIjmcerHEI6hH",
+                    "cabin_class": "economy",
+                    "cabin_class_marketing_name": "Economy",
+                    "baggages": [
+                      {
+                        "type": "checked",
+                        "quantity": 1
+                      },
+                      {
+                        "type": "carry_on",
+                        "quantity": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sli_0000BCauYHQBKwc3eJm3Ir",
+            "origin": {
+              "iata_code": "MIA",
+              "name": "Miami International Airport",
+              "time_zone": "America/New_York",
+              "type": "airport"
+            },
+            "destination": {
+              "iata_code": "CLT",
+              "name": "Charlotte Douglas International Airport",
+              "time_zone": "America/New_York",
+              "type": "airport"
+            },
+            "duration": "PT1H58M",
+            "segments": [
+              {
+                "id": "seg_0000BCauYHQBKwc3eJm3Iq",
+                "marketing_carrier": {
+                  "iata_code": "IB",
+                  "name": "Iberia"
+                },
+                "marketing_carrier_flight_number": "3167",
+                "operating_carrier": {
+                  "iata_code": "IB",
+                  "name": "Iberia"
+                },
+                "operating_carrier_flight_number": "3167",
+                "origin": {
+                  "iata_code": "MIA",
+                  "name": "Miami International Airport",
+                  "time_zone": "America/New_York",
+                  "type": "airport"
+                },
+                "destination": {
+                  "iata_code": "CLT",
+                  "name": "Charlotte Douglas International Airport",
+                  "time_zone": "America/New_York",
+                  "type": "airport"
+                },
+                "departing_at": "2027-01-24T17:48:00",
+                "arriving_at": "2027-01-24T19:46:00",
+                "duration": "PT1H58M",
+                "stops": [],
+                "passengers": [
+                  {
+                    "passenger_id": "pas_0000BCauYHIjmcerHEI6hH",
+                    "cabin_class": "economy",
+                    "cabin_class_marketing_name": "Economy",
+                    "baggages": [
+                      {
+                        "type": "checked",
+                        "quantity": 1
+                      },
+                      {
+                        "type": "carry_on",
+                        "quantity": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "conditions": {
+          "change_before_departure": {
+            "allowed": true,
+            "penalty_amount": "20.00",
+            "penalty_currency": "USD"
+          },
+          "refund_before_departure": {
+            "allowed": false,
+            "penalty_amount": null,
+            "penalty_currency": null
+          }
+        },
+        "payment_requirements": {
+          "requires_instant_payment": false,
+          "payment_required_by": "2026-11-22T04:01:33Z",
+          "price_guarantee_expires_at": "2026-11-21T04:01:33Z"
+        },
+        "partial": false
+      }
+    ]
+  }
+}

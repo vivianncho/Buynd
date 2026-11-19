@@ -78,3 +78,24 @@ UI labels it. On a production build it additionally requires `ALLOW_DEMO_IN_PROD
 Recharts gives accessible, interactive tooltips for the detail chart. Sparklines are
 static server-rendered SVG polylines (no JS) and are drawn in a neutral color because
 they cover 30 days while the row's change figure covers the whole tracking period.
+
+## D-014 Duffel searches go through a shared cache with a monthly budget
+**Why:** Duffel counts every offer-request call as a search and treats zero orders as one
+order, so a tracker that never books has roughly 1500 searches per period before excess-search
+fees and possible suspension (Services Agreement 2.3, 9.2). Identical searches (same route,
+dates, passengers, cabin and stops) within a 30-minute window share one call across users, and
+the `flight_search_cache` rows double as the search log for `DUFFEL_MONTHLY_SEARCH_BUDGET`.
+Failed calls are logged too, because Duffel counts them. The cache stores normalized offers only,
+with no user ids. The airline filter is applied after the search so it doesn't split the cache.
+
+## D-015 Sandbox prices get their own origin, `test`
+Duffel test mode makes real API calls but returns sandbox fares. Storing them as `live` would
+put unreal prices into history and scores; storing them as `demo` would break the rule that only
+the mock provider produces demo data. A separate `data_origin` value `test` is labelled TEST FARE
+in the UI, and the pipeline refuses any observation whose origin differs from its item's, so
+test, demo and live histories never mix. The mode comes from Duffel's `live_mode` field and must
+match the token's prefix.
+
+## D-016 Live Duffel access is opt-in
+A `duffel_live_` token is refused unless `DUFFEL_ALLOW_LIVE=true`, so switching to live (billable,
+real fares, contract obligations) is an explicit decision rather than a pasted token.

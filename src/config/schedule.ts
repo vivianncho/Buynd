@@ -15,6 +15,11 @@ export const scheduleConfig = {
       { minDaysBeforeDeparture: 14, intervalMs: 4 * HOUR },
       { minDaysBeforeDeparture: 0, intervalMs: 2 * HOUR },
     ],
+    /**
+     * Identical flight searches (any user) within one window of this length
+     * share one provider search. Keeps search volume and cost down.
+     */
+    searchCacheMs: 30 * MINUTE,
   },
   electronics: {
     intervalMs: 3 * HOUR,

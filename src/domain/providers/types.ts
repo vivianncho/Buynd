@@ -33,7 +33,8 @@ export type NormalizedPriceObservation = {
   /** undefined = unknown; never assume. */
   priceIncludesTaxes?: boolean;
   priceIncludesFees?: boolean;
-  origin: "live" | "demo";
+  /** "test" = provider sandbox (e.g. Duffel test mode): real API call, not a real price. */
+  origin: "live" | "demo" | "test";
   /** Sanitized, minimal fields needed for display. No raw payloads. */
   metadata: Record<string, unknown>;
 };
@@ -81,7 +82,7 @@ export interface PriceProvider {
   readonly providerName: string;
   /** Human-readable attribution, e.g. "Best Buy". */
   readonly displayName: string;
-  readonly origin: "live" | "demo";
+  readonly origin: "live" | "demo" | "test";
   supports(item: Pick<WatchlistItem, "category" | "provider">): boolean;
   /** Server-side validation of user input before an item is saved. */
   validateItem(input: Record<string, unknown>): Promise<ValidationResult>;

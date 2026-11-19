@@ -145,6 +145,9 @@ export const dataOrigin = pgEnum("data_origin", [
   "live",
   // Seeded or produced by a mock provider. Must always be labelled DEMO DATA.
   "demo",
+  // From a provider's sandbox (e.g. Duffel test mode): real API calls, but not
+  // real fares. Must always be labelled TEST FARE and never mixed with live.
+  "test",
 ]);
 
 export const recommendation = pgEnum("recommendation", [
@@ -422,6 +425,46 @@ export const priceJobs = pgTable(
   ],
 );
 
+/* ------------------------------------------------------------------ */
+/* Shared flight search cache                                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * One row per call to the flight provider's search endpoint. Identical
+ * searches (same search key, mode and time window) from any user reuse the
+ * stored result instead of searching again, and the rows double as the
+ * search log for the monthly search budget. Not user data: no user id, and
+ * offers are normalized and sanitized (no raw provider payloads).
+ */
+export const flightSearchCache = pgTable(
+  "flight_search_cache",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    provider: text("provider").notNull(),
+    /** Provider request parameters, e.g. CLT-MIA|2027-01-10|OW|PAX=1|CABIN=ECONOMY|MAXCONN=ANY */
+    searchKey: text("search_key").notNull(),
+    /** "test" or "live" (which provider environment answered). */
+    mode: text("mode").notNull(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    /** false when the search call failed; failed calls still count toward the budget. */
+    ok: boolean("ok").notNull(),
+    errorCode: text("error_code"),
+    /** Normalized offers (domain FlightOffer[]); null when the call failed. */
+    offers: jsonb("offers"),
+    offerCount: integer("offer_count").notNull().default(0),
+    searchedAt: timestamp("searched_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    // At most one successful result per search key, mode and window.
+    uniqueIndex("flight_search_cache_key_window_uq")
+      .on(t.provider, t.searchKey, t.mode, t.windowStart)
+      .where(sql`ok`),
+    index("flight_search_cache_budget_idx").on(t.provider, t.mode, t.searchedAt),
+    check("flight_search_cache_mode", sql`${t.mode} IN ('test', 'live')`),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
 export type WatchlistItem = typeof watchlistItems.$inferSelect;
 export type NewWatchlistItem = typeof watchlistItems.$inferInsert;
@@ -430,3 +473,4 @@ export type BuyScore = typeof buyScores.$inferSelect;
 export type AlertRule = typeof alertRules.$inferSelect;
 export type AlertEvent = typeof alertEvents.$inferSelect;
 export type PriceJob = typeof priceJobs.$inferSelect;
+export type FlightSearchCacheRow = typeof flightSearchCache.$inferSelect;

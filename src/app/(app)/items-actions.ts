@@ -20,11 +20,23 @@ import {
   productInputSchema,
   targetPriceSchema,
 } from "@/domain/validation";
+import { isItinerarySignature } from "@/domain/flights/signature";
+import type { OfferChoice } from "@/domain/flights/types";
+import { ProviderError } from "@/domain/providers/types";
 import { createBuyListRepository } from "@/server/buy-list/repository";
+import { itineraryChoices, MAX_CHOICES, toChoice } from "@/server/flights/offers";
 import { backfillDemoHistory, refreshItem } from "@/server/prices/refresh";
-import { providerKeyFor } from "@/server/providers/registry";
+import { itineraryMetadata } from "@/server/providers/duffel/provider";
+import { originFor, providerKeyFor } from "@/server/providers/registry";
 
-export type FormState = { error?: string; fieldErrors?: Record<string, string>; values?: Record<string, string> };
+export type FormState = {
+  error?: string;
+  fieldErrors?: Record<string, string>;
+  values?: Record<string, string>;
+  /** Exact-itinerary step: itineraries to choose from (server-derived). */
+  offers?: OfferChoice[];
+  offersOrigin?: "live" | "test";
+};
 
 const echo = (form: FormData) => Object.fromEntries([...form.entries()].filter(([k, v]) => typeof v === "string" && !k.startsWith("$")).map(([k, v]) => [k, String(v).slice(0, 2000)]));
 
@@ -48,16 +60,47 @@ export async function addFlightAction(_: FormState, form: FormData): Promise<For
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error.issues), values: echo(form) };
   const f = parsed.data;
   const provider = providerKeyFor("flight");
-  const name = `${f.origin} → ${f.destination}${f.returnDate ? " round trip" : ""}`;
+  const origin = originFor(provider);
+  let name = `${f.origin} → ${f.destination}${f.returnDate ? " round trip" : ""}`;
+  let itemSignature = flightSearchSignature(f);
+  let itinerary: ReturnType<typeof itineraryMetadata> | undefined;
+
+  // Exact itinerary with a real provider: search, let the user pick one
+  // itinerary, then save that itinerary's signature. In demo mode the
+  // search signature is used instead (no real itineraries exist).
+  if (f.trackingMode === "exact_itinerary" && provider === "duffel") {
+    let found: Awaited<ReturnType<typeof itineraryChoices>>;
+    try {
+      found = await itineraryChoices(getDb(), f);
+    } catch (err) {
+      const message = err instanceof ProviderError ? err.safeMessage : "The flight search failed.";
+      return { error: `We couldn’t search flights right now. ${message}`, values: echo(form) };
+    }
+    const offersOrigin = found.mode;
+    const choices = found.offers.slice(0, MAX_CHOICES).map(toChoice);
+    if (choices.length === 0)
+      return { error: "No flights currently match these dates, passengers, cabin and stops. Try other dates or allow stops.", values: echo(form) };
+    const picked = form.get("itinerarySignature");
+    if (!isItinerarySignature(picked)) {
+      return { offers: choices, offersOrigin, values: echo(form), ...(picked ? { error: "Choose one of the itineraries below." } : {}) };
+    }
+    const offer = found.offers.find((o) => o.signature === picked);
+    if (!offer)
+      return { offers: choices, offersOrigin, values: echo(form), error: "That itinerary is no longer offered for this search. Choose another one." };
+    itemSignature = offer.signature;
+    itinerary = itineraryMetadata(offer);
+    name = `${name} · ${offer.slices[0].segments.map((g) => `${g.marketingCarrier} ${g.flightNumber}`).join(", ")}`;
+  }
+
   const item = await createBuyListRepository(getDb()).create(user.id, {
     category: "flight",
     trackingMode: f.trackingMode,
     name,
     provider,
-    itemSignature: flightSearchSignature(f),
+    itemSignature,
     currency: "USD",
-    metadata: { ...f, cabinLabel: CABIN_LABEL[f.cabin] },
-    origin: provider === "mock" ? "demo" : "live",
+    metadata: { ...f, cabinLabel: CABIN_LABEL[f.cabin], ...(itinerary ? { itinerary } : {}) },
+    origin,
   });
   await afterCreate(item.id, user.id);
   revalidatePath("/buy-list");
@@ -82,7 +125,7 @@ export async function addProductAction(_: FormState, form: FormData): Promise<Fo
     targetPriceMinor: parsed.data.targetPrice ? parseDecimalToMinor(parsed.data.targetPrice, "USD") : null,
     currency: "USD",
     metadata: { retailer: "Best Buy", sku: url.sku, condition: "new" },
-    origin: provider === "mock" ? "demo" : "live",
+    origin: originFor(provider),
   });
   await afterCreate(item.id, user.id);
   revalidatePath("/buy-list");

@@ -135,7 +135,10 @@ price is historical" and never as bookable.
 
 ## 9. Provider access, terms, limits and costs — RISKS
 
-> ⚠️ **Not yet verified.** The official documentation hosts (`duffel.com`,
+> **Update 2026-11-18:** Best Buy and Duffel docs and terms have now been verified; see the
+> verification notes in `PROJECT_STATUS.md`, which supersede the hypotheses below.
+>
+> ⚠️ **Original note (Phase 0).** The official documentation hosts (`duffel.com`,
 > `bestbuyapis.github.io`, `developer.bestbuy.com`) were blocked by this build
 > environment's network policy, so nothing below has been checked against current
 > docs. The spec forbids guessing; each item is a hypothesis to verify at the

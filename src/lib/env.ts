@@ -90,3 +90,50 @@ export function cronEnv() {
   if (!r.success) throw new EnvError("scheduler", r.error.issues);
   return r.data;
 }
+
+/* Duffel (flights). Validated only when a Duffel search runs. */
+
+const duffelSchema = z.object({
+  DUFFEL_ACCESS_TOKEN: z
+    .string()
+    .regex(/^duffel_(test|live)_[A-Za-z0-9_-]+$/, "must be a Duffel access token (duffel_test_… or duffel_live_…)"),
+  /**
+   * Explicit acknowledgement that live (billable, real-fare) searches are
+   * allowed. Live use needs Duffel's confirmation of the use case first
+   * (see PROJECT_STATUS.md, Duffel verification notes).
+   */
+  DUFFEL_ALLOW_LIVE: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  /** Hard cap on search calls per calendar month (UTC), per mode. */
+  DUFFEL_MONTHLY_SEARCH_BUDGET: z.coerce.number().int().min(0).max(1_000_000).default(1000),
+});
+
+export type DuffelEnv = z.infer<typeof duffelSchema> & { mode: "test" | "live" };
+
+export function parseDuffelEnv(source: Record<string, string | undefined>): DuffelEnv {
+  const r = duffelSchema.safeParse(source);
+  if (!r.success) throw new EnvError("Duffel", r.error.issues);
+  const mode = r.data.DUFFEL_ACCESS_TOKEN.startsWith("duffel_live_") ? "live" : "test";
+  if (mode === "live" && !r.data.DUFFEL_ALLOW_LIVE) {
+    throw new EnvError("Duffel", [
+      {
+        code: "custom",
+        path: ["DUFFEL_ACCESS_TOKEN"],
+        message: "is a live token; set DUFFEL_ALLOW_LIVE=true only after Duffel has confirmed search-only price tracking",
+        input: undefined,
+      },
+    ]);
+  }
+  return { ...r.data, mode };
+}
+
+export function duffelEnv(): DuffelEnv {
+  return parseDuffelEnv(process.env);
+}
+
+/** True when a Duffel token is present (it may still fail validation on use). */
+export function duffelConfigured(): boolean {
+  return Boolean(process.env.DUFFEL_ACCESS_TOKEN);
+}

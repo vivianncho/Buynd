@@ -3,7 +3,10 @@
 import { useActionState, useState } from "react";
 import { addFlightAction, addProductAction, type FormState } from "@/app/(app)/items-actions";
 import { CABINS, CABIN_LABEL } from "@/domain/validation";
+import type { OfferChoice } from "@/domain/flights/types";
+import { money } from "@/lib/format";
 import { buttonClass } from "./button";
+import { TestTag } from "./recommendation";
 
 const input =
   "mt-1.5 block w-full rounded-md border border-line-strong bg-surface px-3 h-10 text-[15px] text-ink placeholder:text-ink-faint focus:border-ink focus:outline-none aria-[invalid=true]:border-negative";
@@ -40,6 +43,51 @@ const err = (s: FormState, k: string) => s.fieldErrors?.[k];
 const v = (s: FormState, k: string) => s.values?.[k] ?? "";
 const a11y = (s: FormState, k: string) =>
   err(s, k) ? { "aria-invalid": true as const, "aria-describedby": `${k}-error` } : {};
+
+/** "2027-01-20T14:42:00" → "Jan 20, 14:42" (local airport time, shown as given). */
+function localTime(iso: string) {
+  const [date, time = ""] = iso.split("T");
+  const d = new Date(`${date}T00:00:00Z`);
+  const day = Number.isNaN(d.getTime()) ? date : d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  return `${day}, ${time.slice(0, 5)}`;
+}
+
+function ItineraryPicker({ offers, origin, selected }: { offers: OfferChoice[]; origin?: "live" | "test"; selected?: string }) {
+  return (
+    <fieldset>
+      <legend className="text-sm font-medium">Choose the itinerary to track</legend>
+      <p className="mt-1 text-sm text-ink-muted">
+        Current offers for this search, cheapest first. Times are local airport times. Prices change and offers expire.
+        {origin === "test" && " Duffel test mode: these are sandbox fares, not real prices."}
+      </p>
+      <div className="mt-3 space-y-2">
+        {offers.map((o, i) => (
+          <label key={o.signature} className="flex gap-3 rounded-md border border-line-strong bg-surface p-3 text-sm has-[:checked]:border-ink">
+            <input type="radio" name="itinerarySignature" value={o.signature} defaultChecked={selected ? selected === o.signature : i === 0} className="mt-1 accent-ink" />
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="font-medium">{o.airline}</span>
+                <span className="num font-semibold">
+                  {money(o.totalMinor, o.currency)} {origin === "test" && <TestTag />}
+                </span>
+              </span>
+              {o.slices.map((s, si) => (
+                <span key={si} className="mt-1 block text-ink-muted">
+                  {s.segments.map((g) => `${g.flight} ${g.origin} ${localTime(g.departingAt)} → ${g.destination} ${localTime(g.arrivingAt)}`).join(" · ")}
+                </span>
+              ))}
+              <span className="mt-1 block text-ink-faint">
+                {o.stops === 0 ? "Nonstop" : `${o.stops} stop${o.stops === 1 ? "" : "s"}`} ·{" "}
+                {o.checkedBags === null ? "Checked bags unknown" : `${o.checkedBags} checked bag${o.checkedBags === 1 ? "" : "s"}`} ·{" "}
+                {o.includesTaxes ? "Includes taxes" : "Taxes may not be included"}
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 function FlightForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(addFlightAction, {});
@@ -101,9 +149,13 @@ function FlightForm() {
         </div>
       </fieldset>
 
+      {state.offers && state.offers.length > 0 && (
+        <ItineraryPicker offers={state.offers} origin={state.offersOrigin} selected={v(state, "itinerarySignature")} />
+      )}
+
       {state.error && <p role="alert" className="rounded-md bg-negative-bg px-3 py-2 text-sm text-negative">{state.error}</p>}
       <button type="submit" disabled={pending} className={buttonClass("primary")}>
-        {pending ? "Adding and checking price…" : "Add flight to Buy List"}
+        {pending ? "Checking flights…" : state.offers?.length ? "Track this itinerary" : "Add flight to Buy List"}
       </button>
     </form>
   );

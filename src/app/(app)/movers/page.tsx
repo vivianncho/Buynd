@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DemoTag, RecommendationLabel } from "@/components/recommendation";
+import { OriginTag, RecommendationLabel } from "@/components/recommendation";
 import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { money, moveTone, signedPct, toneText } from "@/lib/format";
@@ -22,7 +22,7 @@ function Section({ title, empty, items, detail }: { title: string; empty: string
               <Link href={`/items/${v.item.id}`} className="flex items-baseline justify-between gap-3 py-3 hover:bg-surface">
                 <span className="min-w-0">
                   <span className="block truncate font-medium">
-                    {v.item.name} {v.item.origin === "demo" && <DemoTag />}
+                    {v.item.name} <OriginTag origin={v.item.origin} />
                   </span>
                   <span className="num text-sm">{money(v.stats!.currentPrice, v.stats!.currency)}</span>
                 </span>

@@ -10,7 +10,7 @@ export async function resetDb() {
   await getDb().execute(sql`
     TRUNCATE users, sessions, accounts, verifications, rate_limits,
       watchlist_items, price_observations, buy_scores,
-      alert_rules, alert_events, price_jobs
+      alert_rules, alert_events, price_jobs, flight_search_cache
     RESTART IDENTITY CASCADE`);
 }
 

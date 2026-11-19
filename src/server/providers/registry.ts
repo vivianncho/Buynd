@@ -1,11 +1,17 @@
 /**
- * Selects the PriceProvider for an item. Real integrations (Best Buy, Duffel)
- * are registered here once their documentation and credentials are verified.
- * Until then they fail honestly with NOT_CONFIGURED; no price is invented.
+ * Selects the PriceProvider for an item. Real integrations are registered
+ * here once their documentation and credentials are verified:
+ * - Duffel (flights): when DUFFEL_ACCESS_TOKEN is set (test mode unless
+ *   DUFFEL_ALLOW_LIVE=true and a live token is used).
+ * - Best Buy: not connected yet; fails honestly with NOT_CONFIGURED.
+ * No price is ever invented.
  */
-import { coreEnv } from "@/lib/env";
+import { coreEnv, duffelConfigured } from "@/lib/env";
+import { getDb } from "@/lib/db";
 import type { WatchlistItem } from "@/lib/db/schema";
 import { ProviderError, type PriceProvider } from "@/domain/providers/types";
+import { searchFlights } from "@/server/flights/search";
+import { createDuffelProvider } from "./duffel/provider";
 import { mockProvider } from "./mock";
 
 const DISPLAY: Record<string, string> = { bestbuy: "Best Buy", duffel: "Duffel", mock: "Demo data" };
@@ -40,10 +46,26 @@ export function providerKeyFor(category: "flight" | "electronics"): string {
   return category === "flight" ? "duffel" : "bestbuy";
 }
 
+/**
+ * Data origin for a new item with this provider: demo for the mock provider,
+ * test for a Duffel test token, live otherwise.
+ */
+export function originFor(providerKey: string): "live" | "demo" | "test" {
+  if (providerKey === "mock") return "demo";
+  if (providerKey === "duffel" && process.env.DUFFEL_ACCESS_TOKEN?.startsWith("duffel_test_")) return "test";
+  return "live";
+}
+
+let duffel: PriceProvider | undefined;
+
 export function getProvider(item: Pick<WatchlistItem, "provider" | "category">): PriceProvider {
   if (item.provider === "mock") {
     if (!demoModeEnabled()) throw new ProviderError("NOT_CONFIGURED", "Demo data is disabled in this deployment.");
     return mockProvider;
+  }
+  if (item.provider === "duffel" && duffelConfigured()) {
+    duffel ??= createDuffelProvider((request) => searchFlights(getDb(), request));
+    return duffel;
   }
   return notConnected(item.provider);
 }

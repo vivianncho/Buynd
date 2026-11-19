@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DeleteItem, RefreshButton, TargetPriceForm, TrackingToggle } from "@/components/item-controls";
 import { PriceChart } from "@/components/price-chart";
-import { DemoTag } from "@/components/recommendation";
+import { DemoTag, TestTag } from "@/components/recommendation";
 import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { RECOMMENDATION, dateTime, money, moveTone, relativeTime, shortDate, signedMoney, signedPct, toneText } from "@/lib/format";
@@ -39,6 +39,11 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
   const rec = score ? RECOMMENDATION[score.recommendation] : null;
   const breakdown = score?.scoreBreakdown as ScoreBreakdown | undefined;
   const offerExpired = latest?.offerExpiresAt ? latest.offerExpiresAt < new Date() : false;
+  type Itin = { airline?: string; slices: { segments: { flight: string; origin: string; destination: string; departingAt: string }[] }[] };
+  const asItin = (x: unknown): Itin | undefined => (x && typeof x === "object" && Array.isArray((x as Itin).slices) ? (x as Itin) : undefined);
+  // Exact itinerary: the flights chosen at add time. Cheapest: the flights behind the latest price.
+  const itinerary =
+    item.trackingMode === "exact_itinerary" ? asItin((item.metadata as { itinerary?: unknown }).itinerary) : asItin(latest?.sourceMetadata);
 
   return (
     <article>
@@ -47,7 +52,14 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
       </Link>
       <header className="mt-4">
         <p className="text-xs uppercase tracking-wider text-ink-faint">
-          {item.category === "flight" ? "Flight" : "Electronics"} · {item.origin === "demo" ? <DemoTag /> : d.sourceName}
+          {item.category === "flight" ? "Flight" : "Electronics"} ·{" "}
+          {item.origin === "demo" ? (
+            <DemoTag />
+          ) : (
+            <>
+              {d.sourceName} {item.origin === "test" && <TestTag />}
+            </>
+          )}
         </p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">{item.name}</h1>
         {item.category === "flight" && (
@@ -58,6 +70,18 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
             {meta.nonstopOnly ? " · nonstop" : ""}
             {meta.airline ? ` · ${meta.airline}` : ""} ·{" "}
             {item.trackingMode === "exact_itinerary" ? "Exact itinerary" : "Cheapest comparable trip"}
+          </p>
+        )}
+        {item.category === "flight" && itinerary && (
+          <p className="mt-1 text-sm text-ink-muted">
+            {item.trackingMode === "exact_itinerary" ? "Tracking: " : "Latest cheapest trip: "}
+            {itinerary.slices.map((s) => s.segments.map((g) => `${g.flight} ${g.origin}–${g.destination} ${g.departingAt.replace("T", " ").slice(0, 16)}`).join(", ")).join(" · ")}
+            {itinerary.airline ? ` (${itinerary.airline})` : ""}. Times are local airport times.
+          </p>
+        )}
+        {item.origin === "test" && (
+          <p className="mt-2 rounded-md bg-caution-bg px-3 py-2 text-sm text-caution">
+            Duffel test mode: prices come from Duffel’s sandbox and are not real fares.
           </p>
         )}
         {item.category === "electronics" && (
@@ -88,7 +112,16 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
           <p className="font-medium">We couldn’t refresh this price.</p>
           <p>
             {item.lastErrorCode === "NOT_CONFIGURED"
-              ? `${d.sourceName} price retrieval isn’t connected in this deployment yet. No price has been invented.`
+              ? `${d.sourceName} price retrieval isn’t connected or configured in this deployment. No price has been invented.`
+              : item.lastErrorCode === "ITINERARY_CHANGED"
+                ? "This exact itinerary isn’t currently offered. No price was recorded, and we haven’t switched to different flights."
+                : item.lastErrorCode === "NO_MATCHING_OFFER"
+                  ? "No offer currently matches this trip. No price was recorded."
+                  : item.lastErrorCode === "RATE_LIMITED"
+                    ? "Flight searches are temporarily limited. We’ll try again later."
+                    : null}{" "}
+            {item.lastErrorCode === "NOT_CONFIGURED"
+              ? null
               : s
                 ? `Last successful check: ${relativeTime(s.lastObservedAt)}. Your previous price history is still available.`
                 : "No price has been retrieved yet."}

@@ -36,6 +36,12 @@ function validateObservation(item: WatchlistItem, o: NormalizedPriceObservation)
     throw new ProviderError("INVALID_RESPONSE", "Provider returned an invalid currency.");
   if (o.currency !== item.currency)
     throw new ProviderError("INVALID_RESPONSE", `Provider returned ${o.currency}; this item tracks ${item.currency}.`);
+  // Never mix live, demo and test-mode prices in one item's history.
+  if (o.origin !== item.origin)
+    throw new ProviderError(
+      "NOT_CONFIGURED",
+      `This item tracks ${item.origin} prices, but the provider now returns ${o.origin} prices. Add the item again to track them.`,
+    );
   if (item.trackingMode !== "cheapest_comparable" && o.itemSignature !== item.itemSignature)
     throw new ProviderError("ITINERARY_CHANGED", "The provider returned a different itinerary or product.");
 }

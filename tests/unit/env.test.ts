@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EnvError, parseCoreEnv } from "@/lib/env";
+import { EnvError, parseCoreEnv, parseDuffelEnv } from "@/lib/env";
 
 const valid = {
   NODE_ENV: "development",
@@ -41,5 +41,30 @@ describe("parseCoreEnv", () => {
     } catch (e) {
       expect((e as Error).message).not.toContain("SECRETVALUE");
     }
+  });
+});
+
+describe("parseDuffelEnv", () => {
+  const TEST = "duffel_test_abcDEF123_-xyz";
+  it("accepts a test token with defaults (budget 1000, live not allowed)", () => {
+    expect(parseDuffelEnv({ DUFFEL_ACCESS_TOKEN: TEST })).toMatchObject({ mode: "test", DUFFEL_ALLOW_LIVE: false, DUFFEL_MONTHLY_SEARCH_BUDGET: 1000 });
+    expect(parseDuffelEnv({ DUFFEL_ACCESS_TOKEN: TEST, DUFFEL_MONTHLY_SEARCH_BUDGET: "50" }).DUFFEL_MONTHLY_SEARCH_BUDGET).toBe(50);
+  });
+
+  it("refuses a live token unless DUFFEL_ALLOW_LIVE=true", () => {
+    expect(() => parseDuffelEnv({ DUFFEL_ACCESS_TOKEN: "duffel_live_abc" })).toThrow(/DUFFEL_ALLOW_LIVE/);
+    expect(parseDuffelEnv({ DUFFEL_ACCESS_TOKEN: "duffel_live_abc", DUFFEL_ALLOW_LIVE: "true" }).mode).toBe("live");
+  });
+
+  it("rejects malformed tokens without echoing them", () => {
+    try {
+      parseDuffelEnv({ DUFFEL_ACCESS_TOKEN: "SECRETVALUE" });
+      expect.unreachable();
+    } catch (e) {
+      expect(e).toBeInstanceOf(EnvError);
+      expect((e as Error).message).not.toContain("SECRETVALUE");
+    }
+    expect(() => parseDuffelEnv({})).toThrow(EnvError);
+    expect(() => parseDuffelEnv({ DUFFEL_ACCESS_TOKEN: TEST, DUFFEL_MONTHLY_SEARCH_BUDGET: "-1" })).toThrow(EnvError);
   });
 });

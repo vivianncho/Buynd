@@ -72,7 +72,7 @@ against any other database.
 
 ## Demo mode (prototype)
 
-Real Best Buy and Duffel integrations are not connected yet. Set `DEMO_MODE=true` to
+The real Best Buy integration is not connected yet. Set `DEMO_MODE=true` to
 use the demo provider: it generates deterministic demonstration prices, every price is
 stored with `origin = demo`, and the UI shows a DEMO DATA tag and a site-wide banner.
 New demo items get 45 days of labelled demo history so charts and scores can be explored.
@@ -80,8 +80,31 @@ New demo items get 45 days of labelled demo history so charts and scores can be 
 `DEMO_MODE` is refused on a production build unless `ALLOW_DEMO_IN_PRODUCTION=true`
 is also set (for a deliberately labelled demo site).
 
-With `DEMO_MODE=false`, items can still be added, but price checks fail with
-"price retrieval isn’t connected" and no price is stored.
+With `DEMO_MODE=false`, flights use Duffel (below). Best Buy items can still be added,
+but price checks fail with "price retrieval isn’t connected" and no price is stored.
+
+## Duffel flight prices (Phase 6)
+
+1. Create a **test-mode** access token in the Duffel dashboard (Developers → Access tokens;
+   copy it from the creation dialog). It starts with `duffel_test_`.
+2. Put it in both `.env.local` (app) and `.env` (worker): `DUFFEL_ACCESS_TOKEN=duffel_test_…`
+3. Set `DEMO_MODE=false` in both files and restart `npm run dev`.
+
+Behaviour:
+- Flights are priced with `POST /air/offer_requests` (`Duffel-Version: v2`), server-side only.
+- **Cheapest comparable trip** stores the cheapest offer matching the dates, passengers, cabin,
+  stops and airline, and records which itinerary it was.
+- **Exact itinerary** runs a search when you add the flight and asks you to pick one itinerary.
+  Later checks store a price only when that same itinerary (same flights, times, cabin, stops
+  and bags; SHA-256 signature) is offered; otherwise nothing is stored.
+- Test mode returns Duffel's sandbox airlines and fares. They are stored with `origin = test`
+  and shown with a TEST FARE tag; they are never mixed with live prices.
+- Identical searches from any user share one Duffel call per 30-minute window
+  (`flight_search_cache`), and every call counts toward `DUFFEL_MONTHLY_SEARCH_BUDGET`
+  (default 1000/month). When it is used up, checks pause until the next month.
+- Live tokens (`duffel_live_`) are refused unless `DUFFEL_ALLOW_LIVE=true`. Duffel's Services
+  Agreement limits searches without bookings and bans metasearch use; get Duffel's written
+  confirmation first (see PROJECT_STATUS.md).
 
 ## Scheduled collection
 
