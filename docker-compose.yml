@@ -1,0 +1,21 @@
+# Local development database. Not for production.
+# Start: docker compose up -d     Stop: docker compose down     Reset data: docker compose down -v
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: buynd
+      POSTGRES_PASSWORD: buynd_local_dev
+      POSTGRES_DB: buynd
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U buynd -d buynd"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  pgdata:

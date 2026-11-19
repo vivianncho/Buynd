@@ -9,7 +9,8 @@ It describes observed prices. It does not predict prices or give financial advic
 
 **Status:** working prototype with a labelled demo price provider. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 Docs: [requirements](docs/MVP_REQUIREMENTS.md) · [architecture](ARCHITECTURE.md) ·
-[decisions](DECISIONS.md).
+[decisions](DECISIONS.md) · [contributing rules](CONTRIBUTING.md) ·
+[phase prompts](docs/PHASE_PROMPTS.md).
 
 ## Local setup
 
@@ -20,13 +21,14 @@ npm install
 cp .env.example .env          # used by scripts and tests
 ```
 
-Create the databases (example for a local Postgres):
+Start the local database (Docker). It creates both `buynd` and `buynd_test`:
 
 ```bash
-createuser -P buynd           # password: buynd_local_dev (local only)
-createdb -O buynd buynd
-createdb -O buynd buynd_test
+docker compose up -d
 ```
+
+(Without Docker: create a `buynd` role with password `buynd_local_dev` and two
+databases, `buynd` and `buynd_test`, owned by it.)
 
 Fill in `.env` — generate `BETTER_AUTH_SECRET` with `openssl rand -base64 32` —
 then copy it for Next.js and run migrations:
@@ -61,6 +63,9 @@ npm run check     # typecheck + lint + all tests
 npm test          # unit + integration (integration needs TEST_DATABASE_URL)
 npm run build
 ```
+
+CI (`.github/workflows/ci.yml`) runs migrations, `npm run check`, `npm run build`
+and `npm audit` against a fresh Postgres on every push.
 
 Integration tests truncate every table in `TEST_DATABASE_URL` and refuse to run
 against any other database.

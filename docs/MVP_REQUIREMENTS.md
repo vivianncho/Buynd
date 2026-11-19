@@ -236,3 +236,25 @@ Each phase is "done" only when its exit criteria in §12 are met **and**
 
 Credentials are requested only when a phase needs them (Best Buy key at Phase 5,
 Duffel token at Phase 6, cron secret at 7, Resend at 8).
+
+## 13. Design review checklist (from the spec)
+
+Before considering any screen complete:
+
+1. Does it resemble a generic AI-generated dashboard?
+2. Are there too many cards?
+3. Are there unnecessary gradients, shadows, pills, icons, or animations?
+4. Does every visible element serve a purpose?
+5. Can a first-time user understand the screen within five seconds?
+6. Is the current price immediately identifiable?
+7. Is BUY / GOOD PRICE / WATCH / WAIT clear?
+8. Can the user understand why the recommendation was made?
+9. Does the interface communicate uncertainty honestly?
+10. Are the data source and freshness visible?
+11. Would a user trust this screen before making a $500 purchase?
+12. Does every button, filter, and control function?
+13. Is any social proof fabricated?
+14. Is any language making an unsupported prediction?
+15. Is the mobile experience usable?
+
+If a problem is found, simplify before adding anything else.
