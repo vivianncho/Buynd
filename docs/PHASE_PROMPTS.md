@@ -21,7 +21,7 @@ only add what is specific to each phase.
 2. Clone the repo and open the folder in VS Code:
    ```bash
    git clone https://github.com/vivianncho/Buynd.git && cd Buynd
-   git checkout claude/dazzling-mendel-wjn5py
+   git checkout develop
    ```
 3. Paste this into the assistant:
 
