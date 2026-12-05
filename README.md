@@ -77,6 +77,10 @@ use the demo provider: it generates deterministic demonstration prices, every pr
 stored with `origin = demo`, and the UI shows a DEMO DATA tag and a site-wide banner.
 New demo items get 45 days of labelled demo history so charts and scores can be explored.
 
+With demo mode on, the landing page also shows **Try the demo**: it opens a temporary,
+private account with six labelled demo items and a short guide (Buy List → item chart →
+Movers → Add). "End demo" deletes it; unused demo accounts are deleted after 24 hours.
+
 `DEMO_MODE` is refused on a production build unless `ALLOW_DEMO_IN_PRODUCTION=true`
 is also set (for a deliberately labelled demo site).
 

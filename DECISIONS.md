@@ -99,3 +99,13 @@ match the token's prefix.
 ## D-016 Live Duffel access is opt-in
 A `duffel_live_` token is refused unless `DUFFEL_ALLOW_LIVE=true`, so switching to live (billable,
 real fares, contract obligations) is an explicit decision rather than a pasted token.
+
+## D-017 "Try the demo" uses a private, temporary account per visitor
+Supersedes the deferral in D-011 now that labelled demo mode exists. The landing page shows
+"Try the demo" only when `DEMO_MODE=true`. Each click creates a fresh account on the reserved
+`demo.buynd.invalid` domain (random password never shown), seeds six labelled demo items with
+45 days of demo history, and signs the visitor in. A shared demo login was rejected: visitors
+would see and change each other's data. Demo accounts are deleted after 24 hours (checked when a
+new demo starts) or on "End demo". Creation is limited to 5 per client per hour and 200 per hour
+in total, using the shared `rate_limits` table. The client key comes from `x-forwarded-for`,
+which is only as trustworthy as the proxy in front of the app.

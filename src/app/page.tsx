@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
-import { ButtonLink } from "@/components/button";
+import { ButtonLink, buttonClass } from "@/components/button";
 import { Wordmark } from "@/components/wordmark";
 import { getSessionUser } from "@/lib/auth/session";
+import { demoModeEnabled } from "@/server/providers/registry";
+import { startDemoAction } from "./demo-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -22,8 +24,10 @@ const toneText = {
   negative: "text-negative",
 } as const;
 
-export default async function LandingPage() {
+export default async function LandingPage({ searchParams }: { searchParams: Promise<{ demo?: string }> }) {
   if (await getSessionUser()) redirect("/buy-list");
+  const demo = demoModeEnabled();
+  const demoBusy = (await searchParams).demo === "busy";
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6">
@@ -49,7 +53,25 @@ export default async function LandingPage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/sign-up">Create My Buy List</ButtonLink>
+              {demo && (
+                <form action={startDemoAction}>
+                  <button type="submit" className={buttonClass("secondary")}>
+                    Try the demo
+                  </button>
+                </form>
+              )}
             </div>
+            {demo && (
+              <p className="mt-3 max-w-md text-sm text-ink-muted">
+                The demo opens a temporary Buy List filled with labelled demonstration prices. No sign-up needed;
+                it’s deleted after 24 hours.
+              </p>
+            )}
+            {demoBusy && (
+              <p role="alert" className="mt-3 max-w-md rounded-md bg-caution-bg px-3 py-2 text-sm text-caution">
+                Too many demos were started recently. Please try again in a little while, or create a Buy List.
+              </p>
+            )}
             <p className="mt-4 text-sm text-ink-faint">
               Flights and Best Buy electronics to start.
             </p>

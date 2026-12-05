@@ -50,6 +50,8 @@ cross-user access denied ✓ (tests) · migrations run ✓ · production build �
       and `npm run worker`
 - [x] Demo provider (DEMO_MODE only, every price labelled DEMO DATA); unconnected providers fail
       honestly with NOT_CONFIGURED and store nothing
+- [x] "Try the demo" button (DEMO_MODE only): private temporary account, six seeded demo items,
+      in-app guide, "End demo" deletes it; 24 h expiry; rate limited (D-017)
 - [ ] Alerts + email (Phase 8) — not built; no Alerts UI is shown
 - [ ] Real Best Buy provider (Phase 5) — blocked, see Blockers
 
@@ -100,6 +102,7 @@ cross-user access denied ✓ (tests) · migrations run ✓ · production build �
 - "Any stops" sends Duffel's default `max_connections` (1). Trips with 2+ connections are not searched.
 - Non-USD Duffel offers are filtered out (no FX); a route priced only in another currency gives
   NO_MATCHING_OFFER.
+- Expired demo accounts are only cleaned up when someone starts a new demo (no scheduled cleanup yet).
 - Two users who start the same uncached search at the same moment can both trigger a Duffel call;
   the first stored result wins and both see it.
 - Data-confidence "successful-check consistency" input is fixed at 100% until check
